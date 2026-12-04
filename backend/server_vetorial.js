@@ -518,31 +518,25 @@ app.post('/chat', async (req, res) => {
             modeloIdentificado = `MiniMax M3.1 Flash (NVIDIA • ${nvidiaModel})`;
 
         } else if (modelo === 'gpt-oss-20b' || modelo === 'gpt-oss') {
-            const gptOssApiKey = process.env.GPT_OSS_API_KEY || process.env.NVIDIA_API_KEY;
+            // O GPT-OSS 20B saiu da NVIDIA em 18/11/2026 (HTTP 410) e passou para o Groq, com a mesma chave do modelo padrão
             const gptOssModel = process.env.GPT_OSS_MODEL || "openai/gpt-oss-20b";
 
-            if (!gptOssApiKey) {
-                return res.status(400).json({ resposta: "❌ GPT_OSS_API_KEY não configurada no arquivo .env." });
+            if (!GROQ_API_KEY) {
+                return res.status(400).json({ resposta: "❌ GROQ_API_KEY não configurada no arquivo .env." });
             }
 
-            const gptOssRes = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-                method: "POST",
-                headers: {
-                    "Authorization": `Bearer ${gptOssApiKey}`,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    model: gptOssModel,
-                    messages: messagesPayload,
-                    temperature: TEMPERATURA_RAG,
-                    max_tokens: 4096
-                })
+            const gptOssCompletion = await groq.chat.completions.create({
+                messages: messagesPayload,
+                model: gptOssModel,
+                temperature: TEMPERATURA_RAG,
+                max_tokens: 4096,
+                reasoning_effort: ESFORCO_GPT_OSS
             });
-            const gptOssData = await gptOssRes.json();
-            respostaTexto = gptOssData?.choices?.[0]?.message?.content
-                || gptOssData?.choices?.[0]?.message?.reasoning_content
-                || "Sem resposta do GPT-OSS-20B.";
-            modeloIdentificado = `GPT-OSS-20B (NVIDIA • ${gptOssModel})`;
+            respostaTexto = gptOssCompletion.choices[0]?.message?.content || "Sem resposta do GPT-OSS-20B.";
+            modeloIdentificado = `GPT-OSS-20B (Groq • ${gptOssModel})`;
+
+            req.tokensIn = gptOssCompletion.usage?.prompt_tokens || 0;
+            req.tokensOut = gptOssCompletion.usage?.completion_tokens || 0;
 
         // "gpt-oss-120b" não tem bloco próprio: o modelo saiu da NVIDIA em 03/09/2026 (HTTP 410) e cai no Groq (else final), como no /chat/stream.
         } else if (modelo === 'nemotron-3-super-120b' || modelo === 'nemotron-120b' || modelo === 'nemotron' || modelo === 'nemotron-3-ultra-550b') {
@@ -858,7 +852,7 @@ app.post('/chat/stream', async (req, res) => {
         else if (modelo === 'minimax-m3.1-flash' || modelo === 'minimax' || modelo === 'glm-5.3-flash' || modelo === 'glm' || modelo === 'kimi-3' || modelo === 'kimi' || modelo === 'nvidia') modeloDisplay = "MiniMax M3.1 Flash (NVIDIA)";
         else if (modelo === 'nemotron-3-nano-omni') modeloDisplay = "Nemotron 3 Nano Omni 30B (NVIDIA • Multimodal)";
         else if (modelo === 'nemotron-3-super-120b') modeloDisplay = "Nemotron 3.5 Super VL 120B (NVIDIA)";
-        else if (modelo === 'gpt-oss-20b') modeloDisplay = "GPT-OSS 20B (NVIDIA)";
+        else if (modelo === 'gpt-oss-20b') modeloDisplay = "GPT-OSS 20B (Groq)";
         else if (modelo === 'phi-3-mini') modeloDisplay = "Phi-3-mini (Local Ollama)";
         else if (modelo === 'gemma-2-2b') modeloDisplay = "Gemma 2 2B (Local Ollama)";
 
@@ -943,9 +937,11 @@ app.post('/chat/stream', async (req, res) => {
         };
 
         try {
-        // Stream via Groq (Padrão e Mais Rápido). O GPT-OSS 120B saiu da NVIDIA em 03/09/2026 (HTTP 410), então também roda no Groq.
-        if (modelo === 'groq' || modelo === 'gpt-oss-120b' || modelo === 'gpt-oss-120b-nvidia' || modelo === 'nvidia-gpt-oss-120b') {
-            const modeloGroq = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+        // Stream via Groq (Padrão e Mais Rápido). Os GPT-OSS 120B e 20B saíram da NVIDIA (HTTP 410 em 03/09/2026 e 18/11/2026), então também rodam no Groq.
+        if (modelo === 'groq' || modelo === 'gpt-oss-120b' || modelo === 'gpt-oss-120b-nvidia' || modelo === 'nvidia-gpt-oss-120b' || modelo === 'gpt-oss-20b') {
+            const modeloGroq = modelo === 'gpt-oss-20b'
+                ? (process.env.GPT_OSS_MODEL || "openai/gpt-oss-20b")
+                : (process.env.GROQ_MODEL || "openai/gpt-oss-120b");
             const stream = await groq.chat.completions.create({
                 messages: messagesPayload,
                 model: modeloGroq,
@@ -1036,9 +1032,6 @@ app.post('/chat/stream', async (req, res) => {
             } else if (modelo === 'mistral-large' || modelo === 'mistral' || modelo === 'mistral-large-4' || modelo === 'mistralai/mistral-large-4-1t-a52b') {
                 apiKey = process.env.MISTRAL_LARGE_API_KEY || process.env.NVIDIA_API_KEY;
                 modelName = process.env.MISTRAL_LARGE_MODEL || "mistralai/mistral-large-4-1t-a52b";
-            } else if (modelo === 'gpt-oss-20b') {
-                apiKey = process.env.GPT_OSS_API_KEY || process.env.NVIDIA_API_KEY;
-                modelName = process.env.GPT_OSS_MODEL || "openai/gpt-oss-20b";
             } else if (modelo === 'qwen3-4b-rag' || modelo === 'qwen-4b' || modelo === 'qwen3:4b' || modelo === 'qwen2.5-4b-rag' || modelo === 'qwen2.5-7b-rag') {
                 apiUrl = process.env.QWEN_4B_ENDPOINT || process.env.QWEN_7B_ENDPOINT || "https://armful-acrobat-rearrange.ngrok-free.dev/v1/chat/completions";
                 apiKey = "ollama";

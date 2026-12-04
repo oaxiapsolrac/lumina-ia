@@ -443,7 +443,7 @@ São dois processos, cada um num terminal: o backend fica no primeiro, e o front
 |---|---|---|
 | `GROQ_API_KEY` | sim, para conversar com o modelo padrão (`groq`) | a resposta do chat termina em erro, e a reescrita das perguntas de continuação (`recontextualizarQuery()`) é pulada. A busca (`/search`, `npm run avaliar:*`) funciona sem chave |
 | `GEMINI_API_KEY` | não | o modelo Gemini emite o evento `error`, e as vozes Gemini não tocam (`/tts` responde 500) |
-| `NVIDIA_API_KEY` e as chaves por modelo (Parte 1, seção 1.6) | não | os modelos da NVIDIA (Nemotron, Mistral, MiniMax e GPT-OSS 20B) respondem com o erro de chave ausente |
+| `NVIDIA_API_KEY` e as chaves por modelo (Parte 1, seção 1.6) | não | os modelos da NVIDIA (Nemotron, Mistral e MiniMax) respondem com o erro de chave ausente |
 | `OLLAMA_ENDPOINT` | não | Phi-3, Gemma 2 e Qwen tentam `http://localhost:11434/v1/chat/completions` |
 | `ADMIN_TOKEN` | não | a rota `POST /reindex` fica desligada; `npm run reindex` funciona sem ela |
 

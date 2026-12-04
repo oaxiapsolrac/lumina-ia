@@ -72,7 +72,7 @@ As bases ficam em `backend/base_*.json`, e o índice pronto, em `backend/vector_
 | Mistral Large 4 | NVIDIA NIM | imagem |
 | Nemotron 3.5 Super 120B | NVIDIA NIM | não |
 | MiniMax M3.1 Flash | NVIDIA NIM | não |
-| GPT-OSS 20B | NVIDIA NIM | não |
+| GPT-OSS 20B | Groq | não |
 | Qwen 2.5 1.5B, Phi-3 Mini e Gemma 2 2B | Ollama, num servidor próprio | não |
 
 Cada provedor precisa da sua chave no `backend/.env`. O Groq também reescreve as perguntas de continuação antes da busca, qualquer que seja o modelo escolhido.

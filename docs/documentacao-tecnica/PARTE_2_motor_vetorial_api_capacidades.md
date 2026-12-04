@@ -468,7 +468,7 @@ O modelo padrão, tanto no servidor (`modelo = "groq"`) quanto no front-end (`MO
 | `groq`, `gpt-oss-120b`: Groq `openai/gpt-oss-120b` | `max_tokens: 4096`, `reasoning_effort: ESFORCO_GPT_OSS` (`low`) | `max_tokens: 1024`, sem `reasoning_effort` |
 | `gemini`: `gemini-2.5-flash` | `maxOutputTokens: 4096` | `maxOutputTokens: 1024` |
 | `minimax-m3.1-flash`: NIM `minimaxai/minimax-m3.1-flash` | `max_tokens: 4096`, `top_p: 1`, `reasoning_effort: NVIDIA_REASONING_EFFORT` (`low`) | os mesmos, mais `AbortSignal.timeout(45000)` |
-| `gpt-oss-20b`: NIM `openai/gpt-oss-20b` | `max_tokens: 4096`, `reasoning_effort: ESFORCO_GPT_OSS` | `max_tokens: 4096`, sem `reasoning_effort` |
+| `gpt-oss-20b`: Groq `openai/gpt-oss-20b` | `max_tokens: 4096`, `reasoning_effort: ESFORCO_GPT_OSS` | `max_tokens: 4096`, `reasoning_effort: ESFORCO_GPT_OSS` |
 | `nemotron-3-super-120b`: NIM `nvidia/nemotron-3.5-super-vl-120b-a12b` | `max_tokens: 4096` | `max_tokens: 4096`, `top_p: 0.95` |
 | `nemotron-3-nano-omni`: NIM `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | `max_tokens: 4096` | `max_tokens: 4096`, `top_p: 0.95` |
 | `mistral-large`: NIM `mistralai/mistral-large-4-1t-a52b` | `max_tokens: 4096`, `reasoning_effort: MISTRAL_REASONING_EFFORT` (`medium`) | os mesmos, mais `top_p: 1` |
@@ -480,7 +480,7 @@ No streaming, as chamadas compatíveis com OpenAI pedem `stream: true` e `stream
 
 Duas diferenças afetam quem usa o `/chat` diretamente:
 - **Teto menor no Groq e no Gemini.** O `/chat` usa 1.024 tokens de saída, e no Groq sem `reasoning_effort`. Como o GPT-OSS é um modelo de raciocínio e o raciocínio consome parte do limite, uma resposta longa pode vir vazia; nesse caso o `/chat` devolve "Desculpe, não consegui processar a resposta.". No teste da seção 5.1.4, a resposta usou 313 tokens e veio completa.
-- **Erro sem `try/catch` no GPT-OSS 20B.** Uma falha de rede desse modelo no `/chat` cai no tratamento geral da rota e responde HTTP 500.
+- **Erro sem `try/catch` no GPT-OSS 20B.** Como no Groq padrão, uma falha desse modelo no `/chat` cai no tratamento geral da rota e responde HTTP 500.
 
 #### 4.3.6 Orçamento de tokens e janela de contexto
 
@@ -748,7 +748,7 @@ Erros do `/chat`. Atenção ao formato: a chave da mensagem é `resposta`, não 
 |---|---|---|
 | sem `mensagem` e sem anexo | 400 | `{"resposta":"Mensagem ou anexo inválido."}` (real) |
 | anexo que o modelo não aceita | 400 | `{"resposta":"❌ O modelo \"mistral-large\" aceita apenas: imagem. Anexo de áudio não é suportado."}` (real) |
-| chave ausente do Gemini, MiniMax, GPT-OSS 20B, Nemotron 120B, Mistral ou Omni | 400 | por exemplo `{"resposta":"❌ GEMINI_API_KEY não configurada no arquivo .env."}` |
+| chave ausente do Gemini, MiniMax, GPT-OSS 20B (`GROQ_API_KEY`), Nemotron 120B, Mistral ou Omni | 400 | por exemplo `{"resposta":"❌ GEMINI_API_KEY não configurada no arquivo .env."}` |
 | erro HTTP da API da NVIDIA (MiniMax, Nemotron 120B, Mistral, Omni) | 200 | `resposta` = `⚠️ **Erro da API NVIDIA (<status>):** <detalhe>.` e `verificacaoNumeros: null` |
 | rede ou tempo esgotado na NVIDIA (MiniMax: 45 s) | 200 | `resposta` = `⚠️ Erro/timeout ao conectar ao endpoint da NVIDIA (...)` ou `⚠️ Erro ao conectar com o endpoint da NVIDIA para o modelo ...` |
 | Ollama fora do ar | 200 | `resposta` = `⚠️ Não foi possível conectar ao Ollama local para o modelo Qwen 2.5 em <endpoint>. Certifique-se de que o Ollama está ativo.` (textos equivalentes para Phi-3 e Gemma 2) |

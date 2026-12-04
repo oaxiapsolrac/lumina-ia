@@ -232,7 +232,7 @@ async function avaliarBusca() {
 }
 
 // --- Modo respostas: pergunta pelo servidor (mesmo caminho do site: /chat/stream) ---
-const MODELOS_GROQ = new Set(['groq', 'gpt-oss-120b', 'gpt-oss-120b-nvidia', 'nvidia-gpt-oss-120b']);
+const MODELOS_GROQ = new Set(['groq', 'gpt-oss-120b', 'gpt-oss-120b-nvidia', 'nvidia-gpt-oss-120b', 'gpt-oss-20b']);
 
 async function perguntar(url, caso, modelo) {
     const res = await fetch(`${url}/chat/stream`, {

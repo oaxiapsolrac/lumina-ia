@@ -131,9 +131,9 @@ Dos 2.595 documentos, 1.218 têm o campo `familia` (CEPALSTAT, STIP e WBL), usad
 
 | Provedor | Uso na Lumina | Endpoint | Obrigatório? |
 |---|---|---|---|
-| Groq | modelo padrão do chat e `recontextualizarQuery()` | SDK `groq-sdk` | sim: sem `GROQ_API_KEY` o servidor sobe, mas o modelo padrão e a recontextualização falham |
+| Groq | modelo padrão do chat, GPT-OSS 20B e `recontextualizarQuery()` | SDK `groq-sdk` | sim: sem `GROQ_API_KEY` o servidor sobe, mas o modelo padrão e a recontextualização falham |
 | Google Gemini | chat (`modelo: "gemini"`) e `/tts` | `v1beta/models/{GEMINI_MODEL}:streamGenerateContent?alt=sse` (streaming), `:generateContent` (`/chat`), `v1beta/interactions` e `gemini-2.5-flash-preview-tts:generateContent` (voz). Chave no cabeçalho `x-goog-api-key`, não na URL | só para Gemini e voz |
-| NVIDIA NIM | MiniMax, Nemotron, Mistral e GPT-OSS 20B; embeddings opcionais | `https://integrate.api.nvidia.com/v1/chat/completions` e `/v1/embeddings` | só para esses modelos ou com `EMBEDDING_PROVIDER=nvidia` |
+| NVIDIA NIM | MiniMax, Nemotron e Mistral; embeddings opcionais | `https://integrate.api.nvidia.com/v1/chat/completions` e `/v1/embeddings` | só para esses modelos ou com `EMBEDDING_PROVIDER=nvidia` |
 | Ollama | Qwen 2.5 1.5B, Phi-3 e Gemma 2 | `OLLAMA_ENDPOINT` (padrão `http://localhost:11434/v1/chat/completions`). Em produção é um túnel Cloudflare para a máquina que roda o Ollama | só para os modelos locais |
 | GraphDB do ELLAS | fonte da ontologia e do INEP | `https://app.ellas.ufmt.br/repositories/EllasV2` e `.../ELLAS-INEP-V1` | não em tempo de execução: só na geração das bases |
 
@@ -149,7 +149,7 @@ Todos os modelos recebem `temperature: TEMPERATURA_RAG` (0,3). O limite de saíd
 | **`nemotron-3-nano-omni`** | NVIDIA NIM | `NEMOTRON_OMNI_MODEL` = `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | `NVIDIA_NEMOTRON_OMNI_API_KEY`, senão `NVIDIA_API_KEY` | aceita imagem, vídeo e áudio |
 | **`nemotron-3-super-120b`** | NVIDIA NIM | `NEMOTRON_120B_MODEL` = `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_NEMOTRON_120B_API_KEY`, senão `NVIDIA_API_KEY` | nenhum |
 | **`mistral-large`**, `mistral`, `mistral-large-4`, `mistralai/mistral-large-4-1t-a52b` | NVIDIA NIM | `MISTRAL_LARGE_MODEL` = `mistralai/mistral-large-4-1t-a52b` | `MISTRAL_LARGE_API_KEY`, senão `NVIDIA_API_KEY` | `reasoning_effort: MISTRAL_REASONING_EFFORT` (`medium`) |
-| **`gpt-oss-20b`** | NVIDIA NIM | `GPT_OSS_MODEL` = `openai/gpt-oss-20b` | `GPT_OSS_API_KEY`, senão `NVIDIA_API_KEY` | `reasoning_effort: ESFORCO_GPT_OSS` |
+| **`gpt-oss-20b`** | Groq (saiu da NVIDIA em 18/11/2026, HTTP 410) | `GPT_OSS_MODEL` = `openai/gpt-oss-20b` | `GROQ_API_KEY` | `reasoning_effort: ESFORCO_GPT_OSS` |
 | **`qwen`**, `qwen2.5:1.5b`, `local`, `ic-qwen`, `qwen-2.5-1.5b` | Ollama | `QWEN_MODEL` = `qwen2.5:1.5b` | texto fixo `"ollama"` | nenhum |
 | **`phi-3-mini`** | Ollama | `phi3` (fixo no código) | `"ollama"` | nenhum |
 | **`gemma-2-2b`** | Ollama | `gemma2:2b` (fixo no código) | `"ollama"` | nenhum |
@@ -223,7 +223,7 @@ Legenda da coluna "Lida por": **S** = `server_vetorial.js`, **V** = `vector_engi
 | `NVIDIA_API_KEY` | vazio | S, V | chave geral do NIM; também a dos embeddings com `EMBEDDING_PROVIDER=nvidia` |
 | `NVIDIA_MODEL` | `minimaxai/minimax-m3.1-flash` | S | modelo dos aliases MiniMax, GLM, Kimi e `nvidia`, e de qualquer `modelo` desconhecido no `/chat/stream` |
 | `NVIDIA_REASONING_EFFORT` | `low` | S | `reasoning_effort` dos modelos MiniMax |
-| `GPT_OSS_API_KEY`, `GPT_OSS_MODEL` | vazio, `openai/gpt-oss-20b` | S | GPT-OSS 20B no NIM |
+| `GPT_OSS_MODEL` | `openai/gpt-oss-20b` | S | GPT-OSS 20B no Groq (usa a `GROQ_API_KEY`) |
 | `NVIDIA_NEMOTRON_120B_API_KEY`, `NEMOTRON_120B_MODEL` | vazio, `nvidia/nemotron-3.5-super-vl-120b-a12b` | S | Nemotron 3.5 Super |
 | `NVIDIA_NEMOTRON_OMNI_API_KEY`, `NEMOTRON_OMNI_MODEL` | vazio, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | S | Nemotron 3 Nano Omni (multimodal) |
 | `MISTRAL_LARGE_API_KEY`, `MISTRAL_LARGE_MODEL` | vazio, `mistralai/mistral-large-4-1t-a52b` | S | Mistral Large 4 |
@@ -333,9 +333,9 @@ graph TD
     end
 
     subgraph EXT["Provedores externos"]
-        GROQ["Groq<br/>openai/gpt-oss-120b"]
+        GROQ["Groq<br/>openai/gpt-oss-120b e gpt-oss-20b"]
         GEM["Google Gemini<br/>chat e TTS"]
-        NIM["NVIDIA NIM<br/>MiniMax, Nemotron, Mistral, GPT-OSS 20B"]
+        NIM["NVIDIA NIM<br/>MiniMax, Nemotron, Mistral"]
         NEMB["NVIDIA embeddings<br/>nemotron-3-embed-1b, opcional"]
         OLL["Ollama via túnel Cloudflare<br/>Qwen, Phi-3, Gemma"]
     end
