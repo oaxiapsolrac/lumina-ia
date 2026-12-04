@@ -12,9 +12,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet" />
     <title>Lumina • Projeto ELLAS</title>
     <script>
-      // Aplica o tema salvo antes de o React carregar, para não piscar a tela clara/escura
+      // Aplica o tema salvo antes de o React carregar, para não piscar a tela clara/escura.
+      // Quem volta do Universo DELLAS traz o tema no endereço (?tema=claro ou ?tema=escuro): ele é salvo e sai do endereço.
       (function () {
         try {
+          var url = new URL(window.location.href);
+          var vindo = url.searchParams.get('tema');
+          if (vindo === 'claro' || vindo === 'escuro') {
+            localStorage.setItem('lumina_tema', vindo);
+            url.searchParams.delete('tema');
+            history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+          }
           var t = localStorage.getItem('lumina_tema') || 'sistema';
           var escuro = t === 'escuro' || (t === 'sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = escuro ? 'dark' : 'light';

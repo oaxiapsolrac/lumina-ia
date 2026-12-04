@@ -95,6 +95,7 @@ lumina-ia/
 │   └── .env.example             modelo de configuração
 ├── novodesign/                  site: React 19, TypeScript, Vite 8 e Tailwind CSS 4 (tem README próprio)
 │   └── src/                     App.tsx, componentes, hooks e src/lib/api.ts
+├── universo-dellas/             Universo DELLAS: site separado com a roda de telas 3D (tem README próprio)
 └── docs/documentacao-tecnica/   documentação técnica: três partes e o PDF
 ```
 
