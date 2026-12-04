@@ -114,7 +114,57 @@
     linear-gradient(180deg, #07060b 0%, #0d0b13 55%, #120e17 100%);
 }
 
+/* Painel lateral: o mesmo vidro das telas da roda (degradê translúcido, sem desfoque, para ver o céu através dele),
+   com um reflexo diagonal e as bordas um pouco mais claras, como vidro grosso */
+.vidro-painel {
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.34) 0%, rgb(255 255 255 / 0.08) 26%, transparent 42%),
+    radial-gradient(60% 38% at 50% 108%, rgb(246 114 128 / 0.14), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(250 247 252 / 0.26) 50%, rgb(246 242 250 / 0.42) 100%);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 0 40px rgb(255 255 255 / 0.2),
+    0 30px 80px -40px rgb(60 40 80 / 0.25);
+}
+[data-theme='dark'] .vidro-painel {
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0.02) 26%, transparent 42%),
+    radial-gradient(60% 38% at 50% 108%, rgb(246 114 128 / 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(116 98 146 / 0.06) 0%, rgb(84 68 110 / 0.1) 50%, rgb(56 44 78 / 0.26) 100%);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 40px rgb(170 150 210 / 0.07),
+    0 30px 80px -40px rgb(0 0 0 / 0.5);
+}
+
+/* Barra de rolagem fina e discreta dentro do painel de vidro */
+.rolagem-fina {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(108 86 123 / 0.35) transparent;
+}
+[data-theme='dark'] .rolagem-fina {
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+/* O conteúdo some suavemente nas bordas de cima e de baixo ao rolar, em vez de ser cortado em linha reta */
+.rolagem-fina {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 18px), transparent);
+}
+
 @layer utilities {
+  /* Números em destaque do painel de dados: gradiente inteiro (o do título anda e fica pela metade) e mais claro
+     no tema escuro, para os números terem contraste sobre o vidro */
+  .numero-destaque {
+    background-image: linear-gradient(100deg, #6c567b, #a9557a 55%, #d0566b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  [data-theme='dark'] .numero-destaque {
+    background-image: linear-gradient(100deg, #d99ab8, #f08aa0 55%, #f8a0aa);
+  }
   .texto-gradiente {
     background-image: linear-gradient(100deg, var(--grad-1) 0%, var(--grad-2) 45%, var(--grad-3) 70%, var(--grad-1) 100%);
     background-size: 200% auto;

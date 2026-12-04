@@ -1,4 +1,6 @@
+import { camadasDoAvatar, type Avatar } from './avatar';
 import type { Destino, Ilustracao } from './destinos';
+import { PERFIS } from './perfis';
 import urlLogoEllas from './assets/logo-ellas.png';
 import urlLogoLumina from './assets/logo-lumina.png';
 
@@ -185,192 +187,141 @@ function ilustrarEllas(ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) {
   ctx.drawImage(logo, cx - w / 2, cy - h / 2, w, h);
 }
 
-/** Janela escura de "tela dentro da tela" (código ou painel), igual nos dois temas */
-function janela(ctx: Ctx, x: number, y: number, w: number, h: number, raio: number, p: Paleta) {
+/**
+ * Três avatares femininos (os mesmos desenhos dos perfis, em avatar.ts), o do meio maior e na frente.
+ * Cada um num círculo com anel claro, como os cartões do painel.
+ */
+function ilustrarPerfis(ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) {
+  brilho(ctx, cx, cy, r * 1.7, COR.mauve, p.claro ? 0.3 : 0.42);
+  brilho(ctx, cx + r * 0.9, cy - r * 0.5, r * 0.8, COR.coral, 0.22);
+  const [esquerda, meio, direita] = AVATARES_DA_TELA;
+  avatarNoCanvas(ctx, esquerda, cx - r * 1.05, cy + r * 0.16, r * 0.62, p);
+  avatarNoCanvas(ctx, direita, cx + r * 1.05, cy + r * 0.16, r * 0.62, p);
+  avatarNoCanvas(ctx, meio, cx, cy - r * 0.04, r * 0.82, p);
+}
+const AVATARES_DA_TELA = ['ada-lovelace', 'jaqueline-goes', 'aracely-quispe'].map((id) => PERFIS.find((x) => x.id === id)!.avatar);
+
+function avatarNoCanvas(ctx: Ctx, a: Avatar, x: number, y: number, raio: number, p: Paleta) {
+  ctx.save();
   ctx.shadowColor = p.sombra;
   ctx.shadowBlur = 40;
-  ctx.fillStyle = 'rgba(20, 20, 26, 0.94)';
-  retanguloArredondado(ctx, x, y, w, h, raio);
+  ctx.fillStyle = p.claro ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.22)';
+  ctx.beginPath();
+  ctx.arc(x, y, raio + 8, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, raio, 0, Math.PI * 2);
+  ctx.clip();
+  // Desenho em 80 x 80 (avatar.ts), levado ao tamanho do círculo
+  ctx.translate(x - raio, y - raio);
+  ctx.scale((raio * 2) / 80, (raio * 2) / 80);
+  const fundo = ctx.createLinearGradient(0, 0, 80, 80);
+  fundo.addColorStop(0, a.fundo[0]);
+  fundo.addColorStop(1, a.fundo[1]);
+  ctx.fillStyle = fundo;
+  ctx.fillRect(0, 0, 80, 80);
+  for (const c of camadasDoAvatar(a)) {
+    ctx.fillStyle = c.cor;
+    ctx.fill(new Path2D(c.d));
+  }
+  ctx.restore();
 }
 
-function ilustrarOportunidades(ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) {
-  brilho(ctx, cx, cy, r * 1.5, COR.teal, p.claro ? 0.35 : 0.55);
-  brilho(ctx, cx + r * 0.8, cy - r * 0.6, r * 0.8, COR.coral, 0.25);
-  // Janela de código
-  const w = r * 1.9;
-  const h = r * 1.3;
-  const x = cx - w / 2;
-  const y = cy - h / 2;
-  janela(ctx, x, y, w, h, 22, p);
-  [COR.coral, COR.mauve, COR.tealClaro].forEach((c, i) => {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.arc(x + 32 + i * 28, y + 30, 8, 0, Math.PI * 2);
+/**
+ * Emblema de dados: um disco de vidro com anel claro (como os avatares da tela de perfis), com barras subindo,
+ * uma linha de tendência e uma lupa no canto, de "explorar os dados".
+ */
+function ilustrarCuriosidades(ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) {
+  brilho(ctx, cx, cy, r * 1.7, COR.teal, p.claro ? 0.3 : 0.45);
+  brilho(ctx, cx + r * 0.8, cy - r * 0.5, r * 0.8, COR.coral, 0.2);
+  const R = r * 0.9;
+  const volta = Math.PI * 2;
+  ctx.save();
+  ctx.shadowColor = p.sombra;
+  ctx.shadowBlur = 40;
+  ctx.fillStyle = p.claro ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.22)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 8, 0, volta);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  const disco = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  disco.addColorStop(0, COR.tealClaro);
+  disco.addColorStop(0.55, COR.teal);
+  disco.addColorStop(1, COR.plum);
+  ctx.fillStyle = disco;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, volta);
+  ctx.fill();
+  ctx.clip();
+  // Barras subindo, sobre uma linha de base
+  const alturas = [0.34, 0.52, 0.44, 0.74];
+  const largura = R * 0.21;
+  const vao = R * 0.11;
+  const base = cy + R * 0.5;
+  const x0 = cx - (alturas.length * largura + (alturas.length - 1) * vao) / 2;
+  const topos: [number, number][] = [];
+  alturas.forEach((a, i) => {
+    const x = x0 + i * (largura + vao);
+    const h = a * R;
+    const g = ctx.createLinearGradient(0, base - h, 0, base);
+    g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+    g.addColorStop(1, 'rgba(255, 255, 255, 0.5)');
+    ctx.fillStyle = g;
+    retanguloArredondado(ctx, x, base - h, largura, h, largura * 0.28);
     ctx.fill();
+    topos.push([x + largura / 2, base - h - R * 0.13]);
   });
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-  ctx.fillRect(x, y + 58, w, 2);
-  const linhas: [number, [number, string][]][] = [
-    [0, [[0.22, COR.coral], [0.3, COR.tealClaro]]],
-    [1, [[0.18, COR.mauve], [0.36, 'rgba(255,255,255,0.45)']]],
-    [1, [[0.28, COR.tealClaro], [0.14, COR.coralClaro]]],
-    [2, [[0.4, 'rgba(255,255,255,0.4)']]],
-    [1, [[0.16, COR.mauve], [0.22, COR.tealClaro]]],
-    [0, [[0.12, COR.coral]]]
-  ];
-  linhas.forEach(([recuo, partes], i) => {
-    let lx = x + 36 + recuo * 34;
-    const ly = y + 86 + i * ((h - 110) / linhas.length);
-    partes.forEach(([frac, cor]) => {
-      const lw = frac * w;
-      ctx.fillStyle = cor;
-      retanguloArredondado(ctx, lx, ly, lw, 14, 7);
-      ctx.fill();
-      lx += lw + 14;
-    });
-  });
-  // Seta de crescimento sobre a janela
-  const seta = ctx.createLinearGradient(x, y + h, x + w, y);
-  seta.addColorStop(0, comAlfa(COR.coral, 0.2));
-  seta.addColorStop(1, COR.coral);
-  ctx.strokeStyle = seta;
-  ctx.lineWidth = 10;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.fillRect(cx - R * 0.68, base + R * 0.04, R * 1.36, R * 0.025);
+  // Linha de tendência com pontos
+  ctx.strokeStyle = COR.coralClaro;
+  ctx.lineWidth = R * 0.045;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const trilha: [number, number][] = [
-    [x - r * 0.15, y + h * 0.95],
-    [x + w * 0.35, y + h * 0.6],
-    [x + w * 0.55, y + h * 0.72],
-    [x + w + r * 0.1, y + h * 0.12]
-  ];
   ctx.beginPath();
-  trilha.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  topos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
-  const [ax, ay] = trilha[3];
-  const ang = Math.atan2(ay - trilha[2][1], ax - trilha[2][0]);
-  ctx.fillStyle = COR.coral;
-  ctx.beginPath();
-  ctx.moveTo(ax + Math.cos(ang) * 26, ay + Math.sin(ang) * 26);
-  ctx.lineTo(ax + Math.cos(ang + 2.4) * 26, ay + Math.sin(ang + 2.4) * 26);
-  ctx.lineTo(ax + Math.cos(ang - 2.4) * 26, ay + Math.sin(ang - 2.4) * 26);
-  ctx.closePath();
-  ctx.fill();
-  // Etiquetas
-  ctx.font = '600 26px Inter, sans-serif';
-  espacarLetras(ctx, 0);
-  const etiqueta = (texto: string, ex: number, ey: number, cor: string) => {
-    const lw = ctx.measureText(texto).width + 44;
-    ctx.fillStyle = cor;
-    retanguloArredondado(ctx, ex - lw / 2, ey - 24, lw, 48, 24);
-    ctx.fill();
+  for (const [x, y] of topos) {
     ctx.fillStyle = '#ffffff';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
-    ctx.fillText(texto, ex, ey + 1);
-    ctx.textAlign = 'left';
-  };
-  etiqueta('Bolsas', x + w * 0.88, y - 6, COR.brand2);
-  etiqueta('Cursos', x - r * 0.08, y + h * 0.3, COR.teal);
-  etiqueta('Vagas', x + w * 0.74, y + h + 6, COR.brand1);
-}
-
-function ilustrarCuriosidades(ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) {
-  brilho(ctx, cx, cy, r * 1.5, COR.teal, p.claro ? 0.32 : 0.5);
-  brilho(ctx, cx - r * 0.7, cy + r * 0.5, r * 0.9, COR.plum, p.claro ? 0.25 : 0.4);
-  const w = r * 2.1;
-  const h = r * 1.42;
-  const x = cx - w / 2;
-  const y = cy - h / 2;
-  janela(ctx, x, y, w, h, 24, p);
-  // Rosca com "?" no centro (ilustrativa: sem números, para não parecer dado real)
-  const dx = x + w * 0.27;
-  const dy = cy;
-  const dr = r * 0.4;
-  const fatias: [number, string][] = [
-    [0.36, COR.coral],
-    [0.26, COR.mauve],
-    [0.22, COR.plumClaro],
-    [0.16, COR.tealClaro]
-  ];
-  let inicio = -Math.PI / 2;
-  ctx.lineWidth = r * 0.15;
-  ctx.lineCap = 'butt';
-  fatias.forEach(([frac, cor]) => {
-    const fim = inicio + frac * Math.PI * 2;
-    ctx.strokeStyle = cor;
     ctx.beginPath();
-    ctx.arc(dx, dy, dr, inicio + 0.03, fim - 0.03);
-    ctx.stroke();
-    inicio = fim;
-  });
-  ctx.fillStyle = '#ffffff';
-  ctx.font = `600 ${Math.round(r * 0.42)}px Lora, Georgia, serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('?', dx, dy + 4);
-  ctx.textAlign = 'left';
-  // Barras
-  const bx = x + w * 0.52;
-  const bw = w * 0.4;
-  const base = y + h * 0.52;
-  const alturas = [0.35, 0.6, 0.45, 0.8, 0.55, 0.95];
-  const larg = bw / alturas.length - 12;
-  alturas.forEach((a, i) => {
-    const bh = a * h * 0.34;
-    const g = ctx.createLinearGradient(0, base - bh, 0, base);
-    g.addColorStop(0, COR.coral);
-    g.addColorStop(1, COR.brand2);
-    ctx.fillStyle = g;
-    retanguloArredondado(ctx, bx + i * (larg + 12), base - bh, larg, bh, 6);
+    ctx.arc(x, y, R * 0.055, 0, volta);
     ctx.fill();
-  });
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-  ctx.fillRect(bx, base + 6, bw, 2);
-  // Linha de tendência
-  const ly = y + h * 0.8;
-  const valores = [0.4, 0.62, 0.5, 0.75, 0.66, 0.9];
-  ctx.strokeStyle = COR.tealClaro;
-  ctx.lineWidth = 6;
-  ctx.lineJoin = 'round';
+    ctx.fillStyle = COR.coral;
+    ctx.beginPath();
+    ctx.arc(x, y, R * 0.03, 0, volta);
+    ctx.fill();
+  }
+  ctx.restore();
+  // Lupa no canto de baixo, à direita, por cima do anel
+  const lx = cx + R * 0.74;
+  const ly = cy + R * 0.7;
+  const lr = R * 0.3;
+  const traco = p.claro ? COR.plum : '#ffffff';
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = traco;
+  ctx.lineWidth = R * 0.11;
   ctx.beginPath();
-  valores.forEach((v, i) => {
-    const px = bx + (i / (valores.length - 1)) * bw;
-    const py = ly - (v - 0.4) * h * 0.3;
-    if (i) ctx.lineTo(px, py);
-    else ctx.moveTo(px, py);
-  });
+  ctx.moveTo(lx + lr * 0.72, ly + lr * 0.72);
+  ctx.lineTo(lx + lr * 1.45, ly + lr * 1.45);
   ctx.stroke();
-  ctx.fillStyle = '#ffffff';
-  valores.forEach((v, i) => {
-    ctx.beginPath();
-    ctx.arc(bx + (i / (valores.length - 1)) * bw, ly - (v - 0.4) * h * 0.3, 6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  // Lâmpada da curiosidade, fora do cartão
-  const lx = x + w + 8;
-  const lyl = y + 4;
-  brilho(ctx, lx, lyl, 90, COR.coral, 0.5);
-  ctx.fillStyle = p.claro ? COR.coral : COR.coralClaro;
+  ctx.shadowColor = p.sombra;
+  ctx.shadowBlur = 24;
+  ctx.fillStyle = p.claro ? 'rgba(255, 255, 255, 0.6)' : 'rgba(255, 255, 255, 0.16)';
   ctx.beginPath();
-  ctx.arc(lx, lyl - 8, 34, Math.PI * 0.8, Math.PI * 2.2);
-  ctx.lineTo(lx + 16, lyl + 30);
-  ctx.lineTo(lx - 16, lyl + 30);
-  ctx.closePath();
+  ctx.arc(lx, ly, lr, 0, volta);
   ctx.fill();
-  ctx.fillStyle = p.traco(0.85);
-  ctx.fillRect(lx - 15, lyl + 36, 30, 7);
-  ctx.fillRect(lx - 12, lyl + 47, 24, 7);
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = R * 0.07;
+  ctx.stroke();
+  ctx.restore();
 }
 
 const ILUSTRACOES: Record<Ilustracao, (ctx: Ctx, cx: number, cy: number, r: number, p: Paleta) => void> = {
   lumina: ilustrarLumina,
   ellas: ilustrarEllas,
-  oportunidades: ilustrarOportunidades,
+  perfis: ilustrarPerfis,
   curiosidades: ilustrarCuriosidades
 };
 

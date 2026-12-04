@@ -1,13 +1,17 @@
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Clock, MessageCircle, Moon, Sun } from 'lucide-react';
-import { MotionConfig, motion } from 'motion/react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Clock, MessageCircle, Moon, PanelRightOpen, Sun } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Tooltip } from 'radix-ui';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as EventoPonteiro } from 'react';
 import { Ceu } from './Ceu';
+import { CuriosidadesDados } from './CuriosidadesDados';
 import { DESTINOS, type Destino } from './destinos';
 import { urlDaLumina } from './enderecos';
+import { PainelLateral } from './PainelLateral';
+import { PerfisStem } from './PerfisStem';
 import { RodaTelas, proporcaoTela, rolagemEmPassos } from './RodaTelas';
 import { carregarRecursos, desenharTela, type Tema } from './texturas';
 import { BotaoIcone, LogoLumina, cn } from './ui';
+import { useMediaQuery } from './useMediaQuery';
 import { useTema } from './useTema';
 
 const TOTAL = DESTINOS.length;
@@ -23,6 +27,7 @@ function tamanhoArte(): [number, number] {
  * Universo DELLAS: página de entrada com a roda de telas 3D, que ocupa toda a área abaixo do título.
  * A roda é só visual (aria-hidden). Para leitores de tela e teclado, a tela da frente é descrita em texto oculto,
  * as setas laterais giram a roda e o botão de ação aparece quando recebe o foco do teclado.
+ * Telas com ação `painel` (Mulheres Inspiradoras em STEM e Curiosidades em Dados) abrem um painel à direita; a roda encolhe para a esquerda e continua girável.
  */
 export default function UniversoDellas() {
   // Tema claro ou escuro: chega da Lumina pelo endereço (?tema=) e volta para ela do mesmo jeito
@@ -34,6 +39,11 @@ export default function UniversoDellas() {
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'sem-webgl'>('carregando');
   const [imagens, setImagens] = useState<string[]>([]);
   const [anuncio, setAnuncio] = useState('');
+  // Painel lateral aberto (id da tela) e o que estava focado antes de abrir, para devolver o foco ao fechar
+  const [painel, setPainel] = useState<string | null>(null);
+  const painelRef = useRef<HTMLElement>(null);
+  const origemFoco = useRef<HTMLElement | null>(null);
+  const largo = useMediaQuery('(min-width: 768px)');
   const areaRef = useRef<HTMLDivElement>(null);
   const palcoRef = useRef<HTMLDivElement>(null);
   const rodaRef = useRef<RodaTelas | null>(null);
@@ -64,10 +74,36 @@ export default function UniversoDellas() {
       const d = DESTINOS[indice];
       if (d.acao.tipo === 'lumina') window.location.assign(urlDaLumina(temaRef.current));
       else if (d.acao.tipo === 'link') window.location.assign(d.acao.url);
-      else anunciar(`${d.titulo}: esta seção ainda está em construção.`);
+      else if (d.acao.tipo === 'painel') {
+        const atual = document.activeElement;
+        if (!painelRef.current?.contains(atual)) origemFoco.current = atual instanceof HTMLElement && atual !== document.body ? atual : null;
+        setPainel(d.id);
+      } else anunciar(`${d.titulo}: esta seção ainda está em construção.`);
     },
     [anunciar]
   );
+
+  // Fechar devolve o foco a quem abriu o painel. Aberto pela roda (clique ou Enter, sem nada focado), o foco vai para
+  // o botão de ação da tela, que controla o painel (SC 2.4.3); ele só aparece quando o foco vem do teclado
+  const fecharPainel = useCallback(() => {
+    const focoDentro = !!painelRef.current?.contains(document.activeElement);
+    setPainel(null);
+    if (!focoDentro) return;
+    const origem = origemFoco.current?.isConnected ? origemFoco.current : document.querySelector<HTMLElement>('[data-chamada]');
+    origem?.focus({ preventScroll: true });
+  }, []);
+
+  // Ao abrir, o foco vai para o painel (o leitor de tela anuncia o nome dele)
+  useEffect(() => {
+    if (painel) requestAnimationFrame(() => painelRef.current?.focus({ preventScroll: true }));
+  }, [painel]);
+
+  // Girar a roda para outra tela fecha o painel, quando a roda para nela
+  useEffect(() => {
+    if (!painel || DESTINOS[ativa].id === painel) return;
+    const t = window.setTimeout(fecharPainel, 350);
+    return () => window.clearTimeout(t);
+  }, [ativa, painel, fecharPainel]);
 
   const passo = useCallback((d: number) => {
     const sentido = Math.sign(d);
@@ -108,11 +144,15 @@ export default function UniversoDellas() {
     else if (estado === 'sem-webgl') setImagens(telasDoTema(tema).map((c) => c.toDataURL('image/png')));
   }, [tema, estado, telasDoTema]);
 
-  // Versão plana: rolar sobre a figura também troca a tela (a roda 3D trata a própria rolagem)
+  // Versão plana: rolar sobre a figura também troca a tela (a roda 3D trata a própria rolagem).
+  // Rolar dentro do painel lateral rola o painel, sem girar a roda
   useEffect(() => {
     const area = areaRef.current;
     if (estado !== 'sem-webgl' || !area) return;
-    const aoRolar = rolagemEmPassos(passo);
+    const girar = rolagemEmPassos(passo);
+    const aoRolar = (e: WheelEvent) => {
+      if (!painelRef.current?.contains(e.target as Node)) girar(e);
+    };
     area.addEventListener('wheel', aoRolar, { passive: false });
     return () => area.removeEventListener('wheel', aoRolar);
   }, [estado, passo]);
@@ -128,9 +168,14 @@ export default function UniversoDellas() {
     return () => window.clearTimeout(t);
   }, [ativa, anunciar]);
 
-  // Teclado em qualquer ponto da página: setas giram e Enter abre a tela da frente
+  // Teclado em qualquer ponto da página: setas giram, Enter abre a tela da frente e Esc fecha o painel lateral
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
+      // Antes do defaultPrevented: com a dica do botão Fechar aberta, o Radix trata o Esc, e um só Esc deve fechar tudo
+      if (e.key === 'Escape' && painelRef.current) {
+        fecharPainel();
+        return;
+      }
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const alvo = e.target instanceof HTMLElement ? e.target : null;
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -143,10 +188,12 @@ export default function UniversoDellas() {
     };
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
-  }, [abrir, passo]);
+  }, [abrir, passo, fecharPainel]);
 
   // Versão plana: arrastar o mouse ou deslizar o dedo para o lado troca a tela, como na roda 3D
   const aoPressionarPlano = (e: EventoPonteiro) => {
+    // Arrastar dentro do painel lateral (selecionar texto, rolar) não gira a roda
+    if (painelRef.current?.contains(e.target as Node)) return;
     toque.current = { x: e.clientX, y: e.clientY };
     deslizou.current = false;
   };
@@ -162,6 +209,7 @@ export default function UniversoDellas() {
 
   const plano = estado === 'sem-webgl';
   const destino = DESTINOS[ativa];
+  const destinoPainel = DESTINOS.find((d) => d.id === painel);
 
   return (
     <Tooltip.Provider delayDuration={350}>
@@ -205,56 +253,79 @@ export default function UniversoDellas() {
                 style={plano ? { touchAction: 'pan-y' } : undefined}
                 className="relative min-h-[320px] flex-1 sm:min-h-[460px]"
               >
-                <div ref={palcoRef} aria-hidden="true" className="absolute inset-0 select-none" />
+                {/* Moldura da roda: ocupa o palco todo; com o painel aberto, encolhe para a esquerda (embaixo do título,
+                    no celular), e a roda reenquadra a câmera no espaço menor */}
+                <div
+                  className="absolute inset-0 transition-[right,bottom] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ right: painel && largo ? '54%' : '0%', bottom: painel && !largo ? '58%' : '0%' }}
+                >
+                  <div ref={palcoRef} aria-hidden="true" className="absolute inset-0 select-none" />
 
-                {estado === 'carregando' && (
-                  <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted">
-                    Montando a roda…
-                  </p>
-                )}
-                {plano && imagens[ativa] && (
-                  // Sem WebGL: a arte da tela da frente, do maior tamanho que cabe no palco
-                  <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-                    <motion.img
-                      key={ativa}
-                      src={imagens[ativa]}
-                      alt=""
-                      draggable={false}
-                      initial={{ opacity: 0, x: direcao * 56 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                      onClick={() => {
-                        if (deslizou.current) {
-                          deslizou.current = false;
-                          return;
-                        }
-                        abrir(ativa);
-                      }}
-                      className={cn(
-                        'block max-h-[78%] max-w-[88%] select-none sm:max-w-[66%] rounded-3xl shadow-2xl backdrop-blur-md',
-                        destino.acao.tipo !== 'em-breve' && 'cursor-pointer'
-                      )}
-                    />
+                  {estado === 'carregando' && (
+                    <p role="status" className="absolute inset-0 grid place-items-center text-sm text-muted">
+                      Montando a roda…
+                    </p>
+                  )}
+                  {plano && imagens[ativa] && (
+                    // Sem WebGL: a arte da tela da frente, do maior tamanho que cabe no palco
+                    <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+                      <motion.img
+                        key={ativa}
+                        src={imagens[ativa]}
+                        alt=""
+                        draggable={false}
+                        initial={{ opacity: 0, x: direcao * 56 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        onClick={() => {
+                          if (deslizou.current) {
+                            deslizou.current = false;
+                            return;
+                          }
+                          abrir(ativa);
+                        }}
+                        className={cn(
+                          'block max-h-[78%] max-w-[88%] select-none sm:max-w-[66%] rounded-3xl shadow-2xl backdrop-blur-md',
+                          destino.acao.tipo !== 'em-breve' && 'cursor-pointer'
+                        )}
+                      />
+                    </div>
+                  )}
+
+                  <BotaoSeta lado="esquerda" onClick={() => passo(-1)} />
+                  <BotaoSeta lado="direita" onClick={() => passo(1)} />
+
+                  {/* Tela da frente em texto para leitores de tela. O botão de ação fica invisível e só aparece
+                      quando recebe o foco do teclado (como um link de "pular para o conteúdo") */}
+                  <div id="painel-destino" role="group" aria-roledescription="tela" aria-label={`${ativa + 1} de ${TOTAL}: ${destino.titulo}`}>
+                    <div className="sr-only">
+                      <h2>{destino.titulo}</h2>
+                      <p>
+                        {destino.sobretitulo}. {destino.descricao}
+                      </p>
+                      <p>Use as setas do teclado ou os botões Tela anterior e Próxima tela para girar a roda.</p>
+                    </div>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center sm:bottom-10">
+                      <Chamada destino={destino} expandido={painel === destino.id} onAbrir={() => abrir(ativa)} />
+                    </div>
                   </div>
-                )}
-
-                <BotaoSeta lado="esquerda" onClick={() => passo(-1)} />
-                <BotaoSeta lado="direita" onClick={() => passo(1)} />
-              </div>
-
-              {/* Tela da frente em texto para leitores de tela. O botão de ação fica invisível e só aparece
-                  quando recebe o foco do teclado (como um link de "pular para o conteúdo") */}
-              <div id="painel-destino" role="group" aria-roledescription="tela" aria-label={`${ativa + 1} de ${TOTAL}: ${destino.titulo}`}>
-                <div className="sr-only">
-                  <h2>{destino.titulo}</h2>
-                  <p>
-                    {destino.sobretitulo}. {destino.descricao}
-                  </p>
-                  <p>Use as setas do teclado ou os botões Tela anterior e Próxima tela para girar a roda.</p>
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center sm:bottom-10">
-                  <Chamada destino={destino} onAbrir={() => abrir(ativa)} />
-                </div>
+
+                <AnimatePresence>
+                  {destinoPainel && (
+                    <PainelLateral
+                      key={destinoPainel.id}
+                      ref={painelRef}
+                      id={`painel-${destinoPainel.id}`}
+                      titulo={destinoPainel.titulo}
+                      largo={largo}
+                      onFechar={fecharPainel}
+                    >
+                      {destinoPainel.id === 'perfis' && <PerfisStem />}
+                      {destinoPainel.id === 'curiosidades' && <CuriosidadesDados urlLumina={urlDaLumina(tema)} />}
+                    </PainelLateral>
+                  )}
+                </AnimatePresence>
               </div>
             </section>
           </main>
@@ -291,16 +362,21 @@ function BotaoSeta({ lado, onClick }: { lado: 'esquerda' | 'direita'; onClick: (
  * Botão de ação da tela da frente, para teclado e leitor de tela. É sempre o mesmo <button> (só o texto muda),
  * para o foco não se perder quando as setas giram a roda com ele focado.
  */
-function Chamada({ destino, onAbrir }: { destino: Destino; onAbrir: () => void }) {
+function Chamada({ destino, expandido, onAbrir }: { destino: Destino; expandido: boolean; onAbrir: () => void }) {
   const emBreve = destino.acao.tipo === 'em-breve';
-  const Icone = destino.acao.tipo === 'link' ? ArrowUpRight : destino.acao.tipo === 'lumina' ? MessageCircle : Clock;
+  const ehPainel = destino.acao.tipo === 'painel';
+  const ICONES = { link: ArrowUpRight, lumina: MessageCircle, painel: PanelRightOpen, 'em-breve': Clock } as const;
+  const Icone = ICONES[destino.acao.tipo];
   return (
     <button
       type="button"
+      data-chamada
       onClick={onAbrir}
       aria-disabled={emBreve || undefined}
+      aria-expanded={ehPainel ? expandido : undefined}
+      aria-controls={ehPainel && expandido ? `painel-${destino.id}` : undefined}
       className={cn(
-        'pointer-events-none inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold opacity-0 transition focus:pointer-events-auto focus:opacity-100',
+        'pointer-events-none inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold opacity-0 transition focus-visible:pointer-events-auto focus-visible:opacity-100',
         emBreve
           ? 'border border-dashed border-line-strong bg-surface/80 text-muted backdrop-blur'
           : 'bg-linear-to-r from-brand-1 to-brand-2 text-white shadow-[0_10px_30px_-12px] shadow-mauve/70'

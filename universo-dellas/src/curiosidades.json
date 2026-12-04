@@ -1,0 +1,274 @@
+{
+  "geradoEm": "2026-12-04",
+  "ontologia": {
+    "registros": 860,
+    "tipos": {
+      "Indicator": 211,
+      "Initiative": 210,
+      "ContextualFactor": 148,
+      "Article": 64,
+      "Factor": 51,
+      "Organization": 44,
+      "Policy": 43,
+      "Community": 36,
+      "Source": 23,
+      "GreyLiterature": 16,
+      "Report": 11,
+      "Location": 3
+    }
+  },
+  "paises": [
+    {
+      "pais": "Brasil",
+      "registros": 454
+    },
+    {
+      "pais": "México",
+      "registros": 69
+    },
+    {
+      "pais": "Peru",
+      "registros": 62
+    },
+    {
+      "pais": "Argentina",
+      "registros": 31
+    },
+    {
+      "pais": "Colômbia",
+      "registros": 19
+    },
+    {
+      "pais": "Bolívia",
+      "registros": 16
+    },
+    {
+      "pais": "Chile",
+      "registros": 14
+    }
+  ],
+  "fatores": {
+    "barreiras": 74,
+    "facilitadores": 36,
+    "exemplosBarreiras": [
+      "Estereótipos de gênero",
+      "Cultura masculina hostil",
+      "Síndrome da impostora",
+      "Falta de modelos femininos",
+      "Falta de pertencimento",
+      "Teto de vidro",
+      "Diferença salarial",
+      "Penalidade da maternidade",
+      "Viés inconsciente",
+      "Assédio no trabalho"
+    ],
+    "exemplosFacilitadores": [
+      "Modelos femininos",
+      "Mentoria",
+      "Apoio da família",
+      "Rede entre colegas",
+      "Autoconfiança",
+      "Apoio no trabalho",
+      "Iniciativas educacionais",
+      "Acesso a computador",
+      "Equidade de gênero na escola",
+      "Círculos de apoio entre mulheres"
+    ]
+  },
+  "iniciativas": {
+    "total": 210,
+    "porPais": [
+      {
+        "pais": "Brasil",
+        "quantidade": 165
+      },
+      {
+        "pais": "Peru",
+        "quantidade": 25
+      },
+      {
+        "pais": "Bolívia",
+        "quantidade": 13
+      },
+      {
+        "pais": "Argentina",
+        "quantidade": 1
+      }
+    ],
+    "coordenacaoInformada": 79,
+    "coordenacaoComMulheres": 79,
+    "coordenacaoSoDeMulheres": 75,
+    "encontradasNoInstagram": 126,
+    "meninasDigitais": 36
+  },
+  "comunidades": {
+    "total": 36,
+    "porPais": [
+      {
+        "pais": "Peru",
+        "quantidade": 24
+      },
+      {
+        "pais": "Brasil",
+        "quantidade": 12
+      }
+    ],
+    "coordenacaoInformada": 35,
+    "coordenacaoComMulheres": 35,
+    "coordenacaoSoDeMulheres": 34,
+    "encontradasNoInstagram": 15
+  },
+  "indicadores": {
+    "poli": {
+      "nome": "Número de mulheres negras que se formaram na Escola Politécnica da USP nos últimos 120 anos (pesquisa de 2013).",
+      "valor": "10 mulheres",
+      "fonte": "PretaLab, Olabi",
+      "observacao": "Pesquisa realizada pela Poligen (2013)"
+    },
+    "presidencia": {
+      "nome": "Cargos de presidência de empresas ocupadas por mulheres.",
+      "valor": "17%",
+      "fonte": "Talenses Group, Insper, HSM Management",
+      "observacao": "Esse número, surpreendentemente, representa uma conquista, principalmente em um período pós-pandemia. Nas pesquisas de 2019 e 2017, as taxas foram ainda menores, de 13% e 8%, respectivamente",
+      "serie": [
+        {
+          "rotulo": "2017",
+          "valor": 8
+        },
+        {
+          "rotulo": "2019",
+          "valor": 13
+        },
+        {
+          "rotulo": "Pós-pandemia",
+          "valor": 17
+        }
+      ]
+    },
+    "tic": {
+      "nome": "Mulheres no setor de TIC no Brasil.",
+      "valor": "38,6%",
+      "fonte": "Brasscom",
+      "observacao": null
+    },
+    "ticNegras": {
+      "nome": "Mulheres negras no setor de TIC no Brasil.",
+      "valor": "11,6%",
+      "fonte": "Brasscom",
+      "observacao": null
+    },
+    "informal": {
+      "nome": "Mulheres negras jovens (17 a 24 anos) da área de tecnologia que iniciaram na área de maneira informal.",
+      "valor": "62%",
+      "fonte": "PretaLab, Olabi",
+      "observacao": "A pesquisa indicou que as mulheres jovens têm uma taxa maior de iniciação informal na área em comparação com os adultos com 25 anos ou mais, onde a taxa foi de 52%",
+      "adultas": "52%"
+    }
+  },
+  "censo": {
+    "cursos": 95,
+    "matriculas": 1360862,
+    "mulheres": 22.7,
+    "cursosComMaioriaFeminina": 18,
+    "maiorCursoDeTecnologia": {
+      "curso": "Sistemas de Informação",
+      "matriculas": 304206,
+      "mulheres": 17.5
+    },
+    "destaque": [
+      {
+        "curso": "Engenharia Mecânica",
+        "matriculas": 143299,
+        "mulheres": 9.6,
+        "ingressantes": 9.7,
+        "concluintes": 10.5
+      },
+      {
+        "curso": "Engenharia Elétrica",
+        "matriculas": 124171,
+        "mulheres": 11.5,
+        "ingressantes": 10.7,
+        "concluintes": 12.6
+      },
+      {
+        "curso": "Ciência da Computação",
+        "matriculas": 89533,
+        "mulheres": 13.3,
+        "ingressantes": 14.3,
+        "concluintes": 15.6
+      },
+      {
+        "curso": "Engenharia de Software",
+        "matriculas": 27094,
+        "mulheres": 14.1,
+        "ingressantes": 15.2,
+        "concluintes": 12.7
+      },
+      {
+        "curso": "Sistemas de Informação",
+        "matriculas": 304206,
+        "mulheres": 17.5,
+        "ingressantes": 18.9,
+        "concluintes": 18.7
+      },
+      {
+        "curso": "Ciência de Dados",
+        "matriculas": 17436,
+        "mulheres": 25.3,
+        "ingressantes": 25.9,
+        "concluintes": 18.6
+      },
+      {
+        "curso": "Matemática",
+        "matriculas": 5373,
+        "mulheres": 29.2,
+        "ingressantes": 27.6,
+        "concluintes": 31.1
+      },
+      {
+        "curso": "Engenharia Química",
+        "matriculas": 41064,
+        "mulheres": 51.5,
+        "ingressantes": 49.1,
+        "concluintes": 56
+      },
+      {
+        "curso": "Biologia",
+        "matriculas": 46681,
+        "mulheres": 66,
+        "ingressantes": 65.6,
+        "concluintes": 68.5
+      }
+    ],
+    "percurso": [
+      {
+        "curso": "Estatística",
+        "matriculas": 6134,
+        "mulheres": 36.6,
+        "ingressantes": 32.8,
+        "concluintes": 45.4
+      },
+      {
+        "curso": "Geoprocessamento",
+        "matriculas": 1279,
+        "mulheres": 32.5,
+        "ingressantes": 29.4,
+        "concluintes": 44.7
+      },
+      {
+        "curso": "Ciência de Dados",
+        "matriculas": 17436,
+        "mulheres": 25.3,
+        "ingressantes": 25.9,
+        "concluintes": 18.6
+      },
+      {
+        "curso": "Defesa Cibernética",
+        "matriculas": 4600,
+        "mulheres": 18.6,
+        "ingressantes": 20.9,
+        "concluintes": 11.3
+      }
+    ]
+  }
+}

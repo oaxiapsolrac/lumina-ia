@@ -1,6 +1,6 @@
 # Universo DELLAS
 
-Página de entrada do Projeto ELLAS: uma roda de telas 3D (Three.js) que leva à Lumina, ao site do ELLAS, às oportunidades em tecnologia para mulheres e ao painel de curiosidades. É um site separado da Lumina (`../novodesign`), com projeto e publicação próprios. Os dois sites só se ligam por links.
+Página de entrada do Projeto ELLAS: uma roda de telas 3D (Three.js) que leva à Lumina, ao site do ELLAS, aos perfis de mulheres inspiradoras em STEM e ao painel de curiosidades. É um site separado da Lumina (`../novodesign`), com projeto e publicação próprios. Os dois sites só se ligam por links.
 
 ## Rodar na máquina
 
@@ -38,6 +38,10 @@ Depois, no projeto da Lumina, defina `VITE_UNIVERSO_URL` com o endereço publica
 | `src/RodaTelas.ts` | roda 3D: telas curvas de vidro, câmera, giro com inércia e encaixe, arraste, rolagem e clique |
 | `src/texturas.ts` | arte de cada tela (canvas), nos temas claro e escuro |
 | `src/destinos.ts` | as quatro telas e para onde cada uma leva. Para ativar uma tela "em breve", troque a ação por `{ tipo: 'link', url: '...' }` |
+| `src/PainelLateral.tsx` | painel de vidro que abre ao lado da roda nas telas com ação `painel` |
+| `src/PerfisStem.tsx`, `src/perfis.ts`, `src/avatar.ts`, `src/AvatarFeminino.tsx` | painel "Mulheres Inspiradoras em STEM": grade de perfis, biografias e avatares |
+| `src/CuriosidadesDados.tsx`, `src/curiosidades.json` | painel "Curiosidades em Dados", com números da base do Projeto ELLAS |
+| `scripts/gerar-curiosidades.mjs` | gera `src/curiosidades.json` a partir de `../backend/base_ellas_ttl_completa.json` (ontologia ELLAS) e `../backend/base_inep_extraida.json` (Censo INEP na base ELLAS-INEP). Rode `npm run gerar:curiosidades` quando as bases mudarem |
 | `src/Ceu.tsx` | céu estrelado do fundo |
 | `src/enderecos.ts` | endereço da Lumina, com o tema |
 | `src/ui.tsx`, `src/useTema.ts` | botão com dica, logo e tema, iguais aos da Lumina |
